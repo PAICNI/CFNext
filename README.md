@@ -20,12 +20,19 @@
 
 | 项    | 内容                                                                                              |
 | ---- | ----------------------------------------------------------------------------------------------- |
-| 当前版本 | `3.1.8`                                                                                         |
+| 当前版本 | `3.2.0`                                                                                         |
 | 部署平台 | Cloudflare **Workers** / **Pages**                                                              |
 | 协议   | VLESS / Trojan / XHTTP / MASQUE / OpenVPN（家宽）                                  |
 | 订阅格式 | Clash（mihomo / Verge）、sing-box、Karing、v2rayN等                                                   |
 | 存储   | Cloudflare KV（绑定变量名统一为 `K`）                                                                     |
 | 客户端  | Worker模式三协议支持/理论支持所有客户端，MASQUE模式支持Clash Meta 系内核的客户端（Clash Verge / Mihomo Party / Stash 等） |
+
+### Pages部署如出现：10021错误，是因为启动兼容性设置问题。CFNext 3.2.0 的 _worker.js 会在启动时从小说切片还原代码。当前部署环境禁止从字符串生成代码
+**解决办法：**
+1. 打开 Cloudflare 控制台，进入 Workers 和 Pages → 你的 Pages 项目 → 设置 → 运行时 → 兼容性标志。
+2. 在实际部署的环境中添加 allow_eval_during_startup。正式发布选 Production，预览部署选 Preview。如已有 disallow_eval_during_startup，先移除它。
+3. 保存设置后，重新上传同一个 Pages ZIP 并部署。 Pages 设置说明 · Cloudflare 启动兼容性标志
+也可以把环境的兼容日期设为 2025-06-01 或更新，已有项目优先只加标志。**
 
 ## 二、主要功能
 
