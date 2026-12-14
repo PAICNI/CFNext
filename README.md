@@ -10,7 +10,7 @@
 > 
 > #### 订阅开发者频道，支持开发者：[📺️ 我的 YouTube频道](https://www.youtube.com/@PAI_CN)
 > 
-> #### 最新版本部署视频教学：[▶️ 3.0 新版本部署教程](https://www.youtube.com/watch?v=CQ8zvWXkZzA)  面板各项功能设置视频教学：[▶️ 2.0 Worker模式视频使用教程](https://youtu.be/1GCZgdGFsk0)
+> #### 部署及折腾视频教学：[▶️ 3.0部署折腾教程]([https://www.youtube.com/watch?v=CQ8zvWXkZzA](https://youtu.be/EZgiKBZRGDA?si=DU-_6Yor_kjuY0eJ))  
 > 
 ### 注：仓库不再提供历史明文代码，历史代码请在发布频道内获取，明文代码仅作为开源/二创使用，请勿实例部署；
 > 
