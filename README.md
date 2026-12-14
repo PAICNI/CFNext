@@ -10,7 +10,7 @@
 > 
 > #### 订阅开发者频道，支持开发者：[📺️ 我的 YouTube频道](https://www.youtube.com/@PAI_CN)
 > 
-> #### 部署及折腾视频教学：[▶️ 3.0部署折腾教程]([https://www.youtube.com/watch?v=CQ8zvWXkZzA](https://youtu.be/EZgiKBZRGDA?si=DU-_6Yor_kjuY0eJ))  
+> #### 部署及折腾视频教学：[▶️ 3.0部署折腾教程](https://www.youtube.com/watch?v=EZgiKBZRGDA)  
 > 
 ### 注：仓库不再提供历史明文代码，历史代码请在发布频道内获取，明文代码仅作为开源/二创使用，请勿实例部署；
 > 
