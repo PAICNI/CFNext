@@ -8,9 +8,7 @@
 > 
 > #### 一键部署/优选/上报/管理工具：[✨ Next Kit 优选管理工具](https://github.com/PAICNI/Next_Kit)
 > 
-> #### 订阅开发者频道，支持开发者：[📺️ 我的 YouTube频道](https://www.youtube.com/@PAI_CN)
-> 
-> #### 部署及折腾视频教学：[▶️ 3.0部署折腾教程](https://www.youtube.com/watch?v=EZgiKBZRGDA)  
+> #### 订阅开发者频道，支持开发者：[📺️ 我的 YouTube频道](https://www.youtube.com/@PAI_CN)    #### 部署及折腾视频教学：[▶️ 3.0部署折腾教程](https://www.youtube.com/watch?v=EZgiKBZRGDA)  
 > 
 ### 注：仓库不再提供历史明文代码，历史代码请在发布频道内获取，明文代码仅作为开源/二创使用，请勿实例部署；
 > 
