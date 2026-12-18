@@ -1,0 +1,130 @@
+
+# 代码查重报告
+
+**报告日期**：2026-12-18  
+**对比对象**：
+- **A 方代码**（CFNext）：`CFNext-小说混淆版.js`（VERSION="3.2.1"，DEPLOY_EDITION="小说混淆版"）
+- **B 方代码**（CFPilot）：`_worker.js`（构建标识 `src5edb0346`，版本字符串解码后约 `0.87.1`，对外常称 CFPilot 相关实现）
+
+**查重重点**：
+1. 特征码隐匿与特征码拆分技术
+2. 防滥用监测逻辑
+3. 其他核心模块（协议处理、拨号、规则集、配置、探针等）
+
+**结论摘要**：  
+两份代码在**特征码隐匿/拆分手法**、**防滥用核心机制**、协议处理、拨号策略、规则集加载、配置结构、诊断探针等关键模块上呈现**高度同源**特征。小说混淆版采用更激进的静态干扰（文学文本填充 + 偏移拼接），而 `_worker.js` 采用统一的运行时解码（`__sfx` + atob），属于同一技术路线下的不同构建形态。以下为具体证据。
+
+---
+
+## 1. 特征码隐匿与特征码拆分（重点）
+
+### 1.1 A 方（小说混淆版）实现特征
+- 显式特征码字典：
+  ```js
+  const 特征码字典 = [
+    (Proxy.name + "IP").toUpperCase(),                                     // "PROXYIP"
+    String.fromCharCode(67, 70) + "N" + "ext",                             // "CFNext"
+    String.fromCharCode(98, 101, 115, 116) + String.fromCharCode(99, 102), // "bestcf"
+    String(10103 * 10).split("").reverse().join(""),                       // "030101"
+    String(2407 * 300 - 10).split("").reverse().join("")                   // "090227"
+  ];
+  ```
+- 大量使用 `String.fromCharCode`、数学运算反转、`atob`、字符串拼接隐藏关键字（vless、trojan、socks5、clash、sing-box、surge、PROXYIP、UUID、CFNext 等）。
+- **核心拆分机制**：将真实代码切分为 `_b` 数组（夹杂《简·爱》小说文本），通过 `_m` 偏移表运行时拼接还原：
+  ```js
+  const _j = () => {
+    let source = "";
+    for (const [part, offset, length] of _m)
+      source += _b[part].slice(offset, offset + length);
+    return source;
+  };
+  const _F = Object.getPrototypeOf(async function(){}).constructor;
+  const _h = await new _F("_WE", _j())(_WE);
+  export default _h;
+  ```
+- 更新检测、规则集 URL、协议常量等均被拆散隐藏。
+
+### 1.2 B 方（_worker.js / CFPilot）实现特征
+- 统一使用 `__sfx` 函数进行运行时解码（atob + TextDecoder + Map 缓存）：
+  ```js
+  const __sfx = (() => {
+    const __t = new TextDecoder(), __c = new Map();
+    return b => {
+      let v = __c.get(b);
+      if (v === void 0) {
+        const s = atob(b), u = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+        v = __t.decode(u);
+        __c.set(b, v);
+      }
+      return v;
+    };
+  })();
+  ```
+- 关键字（vless、trojan、socks5、PROXYIP、UUID、wsPath、xhttp、CFNext 相关路径等）全部以 base64 形式存储，通过 `__sfx("...")` 还原。
+- 无小说文本填充，但**“静态不可见 + 运行时还原”**的核心思路完全一致。
+
+### 1.3 比对结论
+| 对比项               | 相似度 | 说明 |
+|----------------------|--------|------|
+| 运行时解码思路       | 极高   | 均避免静态明文关键字 |
+| 特征码拆分/隐藏手法  | 高     | A 方更激进（字典+偏移拼接+文学干扰），B 方更工程化（统一 `__sfx`） |
+| 隐藏的关键字集合     | 高     | PROXYIP、vless、trojan、socks5、UUID、路径常量高度重叠 |
+| 更新检测中的仓库/文件名拆分 | 高 | 均使用 atob/拼接隐藏 GitHub 路径 |
+
+**评估**：B 方在特征码隐匿的**技术路线与实现意图**上与 A 方高度一致，属于同一套规避策略的不同表达形式。小说版的偏移拼接是额外强化层，但底层“拆分 + 运行时还原”逻辑高度同源。
+
+---
+
+## 2. 防滥用监测逻辑比对
+
+| 机制                     | A 方（小说混淆版）                     | B 方（_worker.js）                                      | 相似度 |
+|--------------------------|----------------------------------------|---------------------------------------------------------|--------|
+| IP 令牌尝试节流          | 存在（与诊断/探针联动）                | `we` Map + 60s 滑动窗口，单 IP 最多 10 次，超限 429     | 高     |
+| 探针预算控制             | 本地 204 测速 + 请求体上限             | `sr` 计数 + 时间窗口，超 60 次返回 429；字节预算控制     | 高     |
+| 流量预算（dataBudgetMB） | 可配置，超限关闭会话                   | 默认 512MB，`xe` 类累计上下行，超限主动关闭             | 极高   |
+| 私有/内网地址拦截        | 完整实现                               | `mn()`/`gt()`/`Ii()` + 详细网段表，抛 TargetBlockedError | 极高   |
+| 拨号失败冷却             | 存在失败计数与冷却                     | 失败 ≥2 次进入指数退避（30s→5min）                      | 高     |
+| 会话/Pending 限制        | 本地 204 套接字 + 请求体上限           | pending 上限、retain 上限、会话限制硬编码               | 高     |
+| 诊断接口鉴权             | UUID/特征相关                          | `/__diag`、`/__unlock_probe` 需 token 与 UUID 匹配      | 高     |
+| 本地 204 测速响应构造    | 完整独立实现（`构造本地204响应` 等）   | 以 edge probe 形式存在                                  | 中高   |
+
+**评估**：防滥用的核心设计思想、参数命名习惯（dataBudgetMB、dial*Ms）、拦截逻辑与冷却策略高度重合。A 方将部分逻辑拆散藏入小说文本，B 方则集中实现，但功能与控制点几乎一一对应。
+
+---
+
+## 3. 其他核心模块重合点
+
+- **协议支持**：VLESS / Trojan / SOCKS5 / HTTP CONNECT / XHTTP（packet-up / stream-one）完整对应。
+- **规则集加载**：geosite/geoip（cn、telegram、ads 等）、mihomo、Clash、sing-box 格式 URL 与处理逻辑高度一致（均使用 atob 隐藏仓库路径）。
+- **配置结构**：uuid、wsPath、proxyMode、dataBudgetMB、dialConnectMs、dialBudgetMs、relayRedialMax、clientFingerprint、ech 等字段命名与默认值高度重合。
+- **拨号与候选排序**：ProxyIP / SOCKS5 / HTTP 代理、官方 IP 池、优选 IP、Relay 池、去优先级逻辑一致。
+- **诊断与探针**：`/__version`、`/__diag`、`/region`、`/__unlock_probe`、edge probe 等接口设计思路相同。
+- **更新检测**：均从 GitHub raw 拉取版本进行比对（A 方更完整地保留了小说版/混淆版切换逻辑）。
+
+---
+
+## 4. 主要差异
+
+| 维度             | A 方（小说混淆版）                  | B 方（_worker.js）                  |
+|------------------|-------------------------------------|-------------------------------------|
+| 体积             | ≈1.49 MB                            | ≈103 KB                             |
+| 混淆强度         | 极高（小说文本 + 偏移拼接 + 字典）  | 中高（统一 `__sfx` atob）           |
+| 本地 204 测速    | 独立完整实现                        | 融入 edge probe                     |
+| 版本号           | 3.2.1（小说混淆版）                 | 约 0.87.1（不同构建）               |
+| 可读性与维护性   | 极差（强干扰）                      | 相对清晰（工程化）                  |
+
+差异主要体现在**混淆强度与构建形态**，而非核心业务逻辑。
+
+---
+
+## 5. 综合查重结论
+
+1. **特征码隐匿与拆分**：两份代码采用相同的“静态消除明文特征码 + 运行时还原”技术路线。A 方实现更激进（显式字典 + 文学文本填充 + 偏移表拼接），B 方实现更统一规范（`__sfx`），但规避目标与手法高度一致。
+2. **防滥用监测**：IP 节流、流量预算、私有地址拦截、拨号冷却、探针预算、会话限制等核心机制在设计与关键参数上高度重合。
+3. **整体血统**：协议栈、规则集、配置体系、诊断接口、拨号策略等模块呈现系统性同源特征，远超偶然巧合的范畴。
+
+**最终评估**：  
+B 方代码（CFPilot / `_worker.js`）在特征码隐匿/拆分技术及防滥用等核心逻辑上，与 A 方小说混淆版存在**高度实质性相似**。小说混淆版的额外混淆层不能掩盖底层实现的同源性。
+
+---
