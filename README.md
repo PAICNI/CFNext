@@ -1,7 +1,10 @@
 # CFNext 订阅管理器
 
 > 部署在 Cloudflare Workers / Pages 的代理订阅管理面板，单文件同时实现 VLESS / Trojan / XHTTP 多协议代理与图形化配置：`/UUID`（或自定义路径）进入面板，`/sub` 输出订阅；内置节点优选器、节点数量控制、轮询下发、ECH 加密、落地与出站代理及地区 / 运营商 / IP 版本多维筛选，并新增 **MASQUE / 家宽** 三种节点模式与**前后端分离**部署形态。部署即用，绑定 KV 后改完即生效。
-> ### [✨ 点击查看更新日志](https://github.com/PAICNI/CFNext/blob/main/Update%20Log.md)[✈️ 星驰VPN 稳定可靠的VPN](https://invite.xingch.live?code=5886299) ✈️ 四年超稳定老牌机场](https://www.beupisp.com/register?code=5vnEa9vV) [✈️ 超高性价比机场](https://scgdzyy.scl168.club/#/quick?code=yF3gCERW)
+> ### [✨ 点击查看更新日志](https://github.com/PAICNI/CFNext/blob/main/Update%20Log.md)
+[✈️ 星驰VPN 稳定可靠的VPN](https://invite.xingch.live?code=5886299)
+ [✈️ 四年超稳定老牌机场](https://www.beupisp.com/register?code=5vnEa9vV)
+  [✈️ 超高性价比机场](https://scgdzyy.scl168.club/#/quick?code=yF3gCERW)
 >
 > #### 获取最新代码及明文代码：[✈ Telegram 交流群](https://t.me/SZ_PAI)[✈ Telegram 发布频道](https://t.me/PaiCNX)
 > 
